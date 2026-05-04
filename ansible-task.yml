@@ -1,0 +1,15 @@
+---
+# This is the exact, safe Ansible snippet to inject the GRUB parameters.
+# Include this in your playbook tasks to enforce idempotency and avoid monitor disconnect sleep panics.
+
+- name: Force dummy monitor connection via GRUB (Headless Fix)
+  lineinfile:
+    path: /etc/default/grub
+    regexp: "^GRUB_CMDLINE_LINUX_DEFAULT="
+    line: 'GRUB_CMDLINE_LINUX_DEFAULT="quiet consoleblank=0 drm_kms_helper.poll=0 video=DP-1:1920x1080@60e video=DP-2:1920x1080@60e video=HDMI-A-1:1920x1080@60e"'
+  notify: Update GRUB
+
+# Make sure you have this handler defined in your playbook/role to apply the changes:
+# handlers:
+#   - name: Update GRUB
+#     command: update-grub
